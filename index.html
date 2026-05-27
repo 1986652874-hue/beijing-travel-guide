@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北京旅游攻略 - 游遍北京</title>
+<style>
+  :root {
+    --red: #C41E3A;
+    --gold: #FFB90F;
+    --ink: #2B2B2B;
+    --light-bg: #FFF8F0;
+    --white: #FFFFFF;
+    --gray: #666;
+    --light-gray: #f0f0f0;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+    --radius: 12px;
+    --max-width: 1200px;
+    --nav-height: 64px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+  body { font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; color: var(--ink); background: var(--white); line-height: 1.7; }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: var(--nav-height);
+    background: rgba(255,255,255,0.92); transition: all 0.3s;
+  }
+  .navbar.scrolled { background: rgba(255,255,255,0.98); box-shadow: 0 2px 16px rgba(0,0,0,0.1); }
+  .nav-logo { font-size: 1.5rem; font-weight: 700; color: var(--red); white-space: nowrap; }
+  .nav-links { display: flex; list-style: none; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .nav-links a {
+    text-decoration: none; color: var(--ink); padding: 6px 14px;
+    border-radius: 6px; font-size: 0.95rem; transition: all 0.25s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--red); background: rgba(196,30,58,0.08); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: 0.3s; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0f0f1a 0%, #1a0a0e 30%, #2B1B0E 70%, #0f0f1a 100%);
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, rgba(196,30,58,0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(255,185,15,0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.03) 0%, transparent 70%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 720px; padding: 0 24px; }
+  .hero-icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+  .hero h1 { font-size: 3.5rem; font-weight: 800; color: var(--white); margin-bottom: 8px; letter-spacing: 4px; }
+  .hero h1 span { color: var(--red); }
+  .hero .subtitle { font-size: 1.25rem; color: rgba(255,255,255,0.75); margin-bottom: 36px; letter-spacing: 2px; }
+  .hero .cta {
+    display: inline-block; padding: 14px 42px; font-size: 1.1rem;
+    background: var(--red); color: var(--white); text-decoration: none;
+    border-radius: 50px; font-weight: 600; letter-spacing: 1px;
+    transition: all 0.3s; box-shadow: 0 4px 20px rgba(196,30,58,0.4);
+  }
+  .hero .cta:hover { background: #e02440; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(196,30,58,0.5); }
+  .hero-wave { position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; }
+
+  /* ---------- Section ---------- */
+  .section { padding: 80px 24px; }
+  .section-inner { max-width: var(--max-width); margin: 0 auto; }
+  .section-title { text-align: center; margin-bottom: 48px; }
+  .section-title h2 { font-size: 2rem; font-weight: 700; color: var(--ink); position: relative; display: inline-block; }
+  .section-title h2::after {
+    content: ''; display: block; width: 48px; height: 3px;
+    background: var(--red); margin: 10px auto 0; border-radius: 2px;
+  }
+  .section-title p { color: var(--gray); margin-top: 8px; font-size: 1rem; }
+
+  /* ---------- Cards Grid ---------- */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .card {
+    background: var(--white); border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow); transition: all 0.35s; cursor: default;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+  .card-img {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem; position: relative;
+  }
+  .card-img.s1 { background: linear-gradient(135deg, #8B0000, #C41E3A); }
+  .card-img.s2 { background: linear-gradient(135deg, #2E5C31, #4A8B4E); }
+  .card-img.s3 { background: linear-gradient(135deg, #1B3A5C, #2E6B9E); }
+  .card-img.s4 { background: linear-gradient(135deg, #5C3D1B, #8B6914); }
+  .card-img.s5 { background: linear-gradient(135deg, #4A4A6A, #6B6B9E); }
+  .card-img.s6 { background: linear-gradient(135deg, #6B3A5A, #9B5078); }
+  .card-img .time-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(0,0,0,0.5); color: #fff; padding: 4px 10px;
+    border-radius: 20px; font-size: 0.8rem;
+  }
+  .card-body { padding: 20px; }
+  .card-body h3 { font-size: 1.2rem; margin-bottom: 4px; }
+  .card-body .stars { color: var(--gold); font-size: 0.95rem; margin-bottom: 8px; }
+  .card-body p { color: var(--gray); font-size: 0.9rem; }
+
+  /* ---------- Food Section ---------- */
+  .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+  .food-card {
+    background: var(--white); border-radius: var(--radius); padding: 28px 24px;
+    text-align: center; box-shadow: var(--shadow); transition: all 0.35s;
+    border-top: 4px solid var(--red);
+  }
+  .food-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .food-card .food-emoji { font-size: 3rem; margin-bottom: 12px; }
+  .food-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .food-card .shop { color: var(--red); font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
+  .food-card p { color: var(--gray); font-size: 0.9rem; }
+
+  /* ---------- Itinerary Tabs ---------- */
+  .tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 32px; }
+  .tab-btn {
+    padding: 10px 32px; border: 2px solid var(--red); background: transparent;
+    color: var(--red); border-radius: 50px; font-size: 1rem; cursor: pointer;
+    font-weight: 600; transition: all 0.3s;
+  }
+  .tab-btn.active, .tab-btn:hover { background: var(--red); color: var(--white); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeInUp 0.4s ease; }
+  .day-card {
+    background: var(--white); border-radius: var(--radius); padding: 24px;
+    margin-bottom: 16px; box-shadow: var(--shadow); border-left: 4px solid var(--gold);
+  }
+  .day-card h4 { font-size: 1.1rem; color: var(--red); margin-bottom: 12px; }
+  .day-card .slot { margin-bottom: 6px; font-size: 0.95rem; }
+  .day-card .slot strong { color: var(--ink); margin-right: 6px; }
+
+  /* ---------- Transport ---------- */
+  .transport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+  .transport-item {
+    text-align: center; padding: 28px 16px; background: var(--white);
+    border-radius: var(--radius); box-shadow: var(--shadow); transition: all 0.3s;
+  }
+  .transport-item:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .transport-item .t-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .transport-item h4 { font-size: 1.05rem; margin-bottom: 6px; }
+  .transport-item p { color: var(--gray); font-size: 0.85rem; }
+
+  /* ---------- Accordion ---------- */
+  .accordion { max-width: 800px; margin: 0 auto; }
+  .acc-item { margin-bottom: 12px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .acc-header {
+    width: 100%; padding: 16px 24px; background: var(--white); border: none;
+    text-align: left; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.3s;
+  }
+  .acc-header:hover { background: var(--light-bg); }
+  .acc-header .arrow { transition: transform 0.3s; font-size: 0.8rem; color: var(--red); }
+  .acc-item.open .acc-header .arrow { transform: rotate(180deg); }
+  .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; background: var(--white); }
+  .acc-body-inner { padding: 0 24px 20px; color: var(--gray); font-size: 0.95rem; }
+
+  /* ---------- Back to Top ---------- */
+  .back-top {
+    position: fixed; bottom: 32px; right: 32px; z-index: 999;
+    width: 44px; height: 44px; border-radius: 50%; background: var(--red);
+    color: var(--white); border: none; font-size: 1.3rem; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(196,30,58,0.35); opacity: 0; transform: translateY(20px);
+    pointer-events: none; transition: all 0.3s;
+  }
+  .back-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .back-top:hover { background: #e02440; }
+
+  /* ---------- Footer ---------- */
+  .footer { background: var(--ink); color: rgba(255,255,255,0.6); text-align: center; padding: 32px 24px; font-size: 0.9rem; }
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 768px) {
+    .navbar { padding: 0 20px; }
+    .nav-links { display: none; position: absolute; top: var(--nav-height); left: 0; right: 0; background: var(--white); flex-direction: column; padding: 12px; gap: 4px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .nav-links.open { display: flex; }
+    .hamburger { display: flex; }
+    .hero h1 { font-size: 2.2rem; letter-spacing: 2px; }
+    .hero .subtitle { font-size: 1rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .food-grid { grid-template-columns: 1fr 1fr; }
+    .transport-grid { grid-template-columns: 1fr 1fr; }
+    .section { padding: 56px 16px; }
+    .hero-icon { font-size: 3rem; }
+  }
+  @media (max-width: 480px) {
+    .food-grid, .transport-grid { grid-template-columns: 1fr; }
+    .tabs { flex-direction: column; align-items: center; }
+    .tab-btn { width: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== Navbar ========== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">🏮 游遍北京</div>
+  <button class="hamburger" id="hamburger" aria-label="菜单">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="active">首页</a></li>
+    <li><a href="#sights">景点</a></li>
+    <li><a href="#food">美食</a></li>
+    <li><a href="#itinerary">行程</a></li>
+    <li><a href="#transport">交通</a></li>
+    <li><a href="#tips">贴士</a></li>
+  </ul>
+</nav>
+
+<!-- ========== Hero ========== -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <span class="hero-icon">🏯</span>
+    <h1><span>北京</span>旅游攻略</h1>
+    <p class="subtitle">千年古都 · 现代之城</p>
+    <a href="#sights" class="cta">探索北京</a>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 100" preserveAspectRatio="none">
+    <path fill="#FFFFFF" d="M0,40 C320,100 480,0 720,40 C960,80 1080,20 1440,60 L1440,100 L0,100 Z"/>
+  </svg>
+</section>
+
+<!-- ========== 景点推荐 ========== -->
+<section class="section" id="sights" style="background: var(--light-bg);">
+  <div class="section-inner">
+    <div class="section-title reveal">
+      <h2>景点推荐</h2>
+      <p>精选六大必游景点，感受北京的古今交融</p>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card reveal">
+        <div class="card-img s1">🏛️<span class="time-badge">建议 4-6h</span></div>
+        <div class="card-body">
+          <h3>故宫博物院</h3>
+          <div class="stars">★★★★★ 4.9</div>
+          <p>世界最大的古代宫殿建筑群，明清两代皇宫，感受六百年皇家气派。红墙黄瓦，金碧辉煌。</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-img s2">🧱<span class="time-badge">建议 半天</span></div>
+        <div class="card-body">
+          <h3>八达岭长城</h3>
+          <div class="stars">★★★★★ 4.8</div>
+          <p>"不到长城非好汉"，世界七大奇迹之一。八达岭段保存最完好，气势磅礴，四季皆景。</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-img s3">⛩️<span class="time-badge">建议 2-3h</span></div>
+        <div class="card-body">
+          <h3>天坛公园</h3>
+          <div class="stars">★★★★★ 4.7</div>
+          <p>明清皇帝祭天祈福之地，祈年殿为北京标志性建筑。古柏参天，建筑精妙绝伦。</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-img s4">🏯<span class="time-badge">建议 3-4h</span></div>
+        <div class="card-body">
+          <h3>颐和园</h3>
+          <div class="stars">★★★★★ 4.7</div>
+          <p>中国现存最大的皇家园林，昆明湖泛舟，万寿山登高，长廊彩绘一步一景。</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-img s5">🏟️<span class="time-badge">建议 1-2h</span></div>
+        <div class="card-body">
+          <h3>鸟巢 & 水立方</h3>
+          <div class="stars">★★★★☆ 4.5</div>
+          <p>2008 奥运主场馆，现代建筑奇迹。夜景灯光璀璨，奥林匹克公园适合散步拍照。</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-img s6">🏘️<span class="time-badge">建议 2-3h</span></div>
+        <div class="card-body">
+          <h3>南锣鼓巷</h3>
+          <div class="stars">★★★★☆ 4.4</div>
+          <p>北京最古老的胡同街区之一，文艺小店、特色小吃、四合院文化，感受老北京烟火气。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== 美食指南 ========== -->
+<section class="section" id="food">
+  <div class="section-inner">
+    <div class="section-title reveal">
+      <h2>美食指南</h2>
+      <p>舌尖上的北京，不可错过的京味儿美食</p>
+    </div>
+    <div class="food-grid">
+
+      <div class="food-card reveal">
+        <div class="food-emoji">🦆</div>
+        <h3>北京烤鸭</h3>
+        <div class="shop">推荐：全聚德 / 四季民福</div>
+        <p>外皮酥脆，肉质鲜嫩，配以薄饼、甜面酱、葱丝黄瓜，京城第一美味。</p>
+      </div>
+
+      <div class="food-card reveal">
+        <div class="food-emoji">🍜</div>
+        <h3>炸酱面</h3>
+        <div class="shop">推荐：海碗居 / 老北京炸酱面馆</div>
+        <p>手擀面配黄豆酱肉丁炸酱，加上黄瓜丝、豆芽等菜码，老北京人的家常味道。</p>
+      </div>
+
+      <div class="food-card reveal">
+        <div class="food-emoji">🍲</div>
+        <h3>涮羊肉</h3>
+        <div class="shop">推荐：东来顺 / 聚宝源</div>
+        <p>铜锅炭火，清汤锅底，薄切羊肉轻涮即熟，蘸上芝麻酱，冬日暖身首选。</p>
+      </div>
+
+      <div class="food-card reveal">
+        <div class="food-emoji">🥣</div>
+        <h3>豆汁焦圈</h3>
+        <div class="shop">推荐：护国寺小吃 / 锦芳小吃</div>
+        <p>老北京传统早餐，绿豆发酵制成的豆汁配酥脆焦圈和咸菜，地道京味儿体验。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== 经典行程 ========== -->
+<section class="section" id="itinerary" style="background: var(--light-bg);">
+  <div class="section-inner">
+    <div class="section-title reveal">
+      <h2>经典行程</h2>
+      <p>根据时间灵活安排，高效玩转北京</p>
+    </div>
+    <div class="tabs reveal">
+      <button class="tab-btn active" data-tab="tab-3day">3 日精华游</button>
+      <button class="tab-btn" data-tab="tab-5day">5 日深度游</button>
+    </div>
+
+    <!-- 3日游 -->
+    <div class="tab-content active" id="tab-3day">
+      <div class="day-card reveal">
+        <h4>📅 Day 1 — 皇城古韵</h4>
+        <div class="slot"><strong>上午：</strong>天安门广场 → 故宫博物院（提前预约！）</div>
+        <div class="slot"><strong>下午：</strong>景山公园俯瞰故宫全景 → 北海公园</div>
+        <div class="slot"><strong>晚上：</strong>南锣鼓巷逛吃，体验胡同夜色</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 2 — 巨龙之魂</h4>
+        <div class="slot"><strong>上午：</strong>八达岭长城（建议早出发，避开人流）</div>
+        <div class="slot"><strong>下午：</strong>明十三陵（定陵或长陵）</div>
+        <div class="slot"><strong>晚上：</strong>回城品尝正宗北京烤鸭</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 3 — 园林与现代</h4>
+        <div class="slot"><strong>上午：</strong>颐和园，泛舟昆明湖</div>
+        <div class="slot"><strong>下午：</strong>圆明园遗址 / 奥林匹克公园看鸟巢</div>
+        <div class="slot"><strong>晚上：</strong>王府井大街购物 + 小吃街</div>
+      </div>
+    </div>
+
+    <!-- 5日游 -->
+    <div class="tab-content" id="tab-5day">
+      <div class="day-card reveal">
+        <h4>📅 Day 1 — 皇城核心</h4>
+        <div class="slot"><strong>上午：</strong>天安门广场看升旗 → 毛主席纪念堂 → 国家博物馆</div>
+        <div class="slot"><strong>下午：</strong>故宫博物院深度游览</div>
+        <div class="slot"><strong>晚上：</strong>前门大街，大栅栏老字号</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 2 — 天地之间</h4>
+        <div class="slot"><strong>上午：</strong>天坛公园，感受古代祭天文化</div>
+        <div class="slot"><strong>下午：</strong>雍和宫 → 孔庙国子监</div>
+        <div class="slot"><strong>晚上：</strong>簋街美食街，吃麻小涮肉</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 3 — 巨龙之约</h4>
+        <div class="slot"><strong>上午：</strong>八达岭长城（建议缆车上山）</div>
+        <div class="slot"><strong>下午：</strong>十三陵 → 回城休息</div>
+        <div class="slot"><strong>晚上：</strong>什刹海酒吧街 / 烟袋斜街</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 4 — 园林艺术</h4>
+        <div class="slot"><strong>上午：</strong>颐和园，走遍苏州街、佛香阁</div>
+        <div class="slot"><strong>下午：</strong>圆明园遗址公园 → 清华大学/北京大学外景</div>
+        <div class="slot"><strong>晚上：</strong>中关村 / 五道口大学区美食</div>
+      </div>
+      <div class="day-card reveal">
+        <h4>📅 Day 5 — 胡同烟火</h4>
+        <div class="slot"><strong>上午：</strong>恭王府 → 南锣鼓巷 → 帽儿胡同</div>
+        <div class="slot"><strong>下午：</strong>798 艺术区看展 / 鸟巢水立方打卡</div>
+        <div class="slot"><strong>晚上：</strong>三里屯 / 国贸 CBD，感受现代北京</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 交通攻略 ========== -->
+<section class="section" id="transport">
+  <div class="section-inner">
+    <div class="section-title reveal">
+      <h2>交通攻略</h2>
+      <p>北京出行方式全知道，轻松畅游不迷路</p>
+    </div>
+    <div class="transport-grid">
+
+      <div class="transport-item reveal">
+        <div class="t-icon">🚇</div>
+        <h4>地铁</h4>
+        <p>覆盖全市主要景点，准时快捷。推荐下载「亿通行」APP 扫码乘车。票价 3-9 元。</p>
+      </div>
+
+      <div class="transport-item reveal">
+        <div class="t-icon">🚌</div>
+        <h4>公交车</h4>
+        <p>线路密集，可到达地铁不到的景点。支持扫码支付，票价 2 元起。注意避开早晚高峰。</p>
+      </div>
+
+      <div class="transport-item reveal">
+        <div class="t-icon">🚕</div>
+        <h4>出租车 / 网约车</h4>
+        <p>滴滴出行覆盖面广，起步价 14 元。高峰期市区可能拥堵，建议结合地铁出行。</p>
+      </div>
+
+      <div class="transport-item reveal">
+        <div class="t-icon">🚲</div>
+        <h4>共享单车</h4>
+        <p>美团、哈啰随处可见，适合短距离和胡同骑行。春秋季骑行非常惬意。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== 实用贴士 ========== -->
+<section class="section" id="tips" style="background: var(--light-bg);">
+  <div class="section-inner">
+    <div class="section-title reveal">
+      <h2>实用贴士</h2>
+      <p>出发前必看，让你的北京之旅更顺畅</p>
+    </div>
+    <div class="accordion reveal">
+
+      <div class="acc-item">
+        <button class="acc-header">
+          最佳旅游季节
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>春季（4-5月）</strong>：气温宜人，花开满城，最佳季节。<br>
+          <strong>秋季（9-10月）</strong>：天高云淡，银杏金黄，适合拍照。<br>
+          夏季炎热多雨，冬季干冷但可体验冰雪活动和较低的旅游成本。
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          门票预约攻略
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          🔴 <strong>故宫</strong>：必须提前 7 天在「故宫博物院」小程序预约，每天限流 80000 人。<br>
+          🔴 <strong>国家博物馆</strong>：提前 1-7 天在「国家博物馆」APP 预约，免费参观。<br>
+          🟡 <strong>长城</strong>：可在「八达岭长城」公众号提前购票，旺季建议上午早点到。<br>
+          🟢 <strong>颐和园 / 天坛</strong>：可当天购票，但提前买省排队时间。
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          避坑指南
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          ❌ 天安门广场附近的"一日游"低价团大多含购物推销，慎选。<br>
+          ❌ 不要在景点门口买黄牛票或"快速通道"，官方渠道最可靠。<br>
+          ❌ 景区附近的三轮车"胡同游"要提前谈好价格（正规的约 80-150 元）。<br>
+          ❌ 王府井小吃街价格偏高，本地人更推荐牛街或护国寺小吃。
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          必备 APP 推荐
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          📱 <strong>亿通行</strong> — 地铁扫码乘车<br>
+          📱 <strong>高德地图 / 百度地图</strong> — 导航、公交线路查询<br>
+          📱 <strong>美团 / 大众点评</strong> — 餐厅查找、团购门票<br>
+          📱 <strong>滴滴出行</strong> — 打车<br>
+          📱 <strong>12306</strong> — 火车票购买（去长城可坐 S2 线）
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          预算参考（人均）
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>经济游</strong>：300-500 元/天（青旅+小吃+地铁+门票）<br>
+          <strong>舒适游</strong>：800-1500 元/天（快捷酒店+正餐+网约车+门票）<br>
+          <strong>品质游</strong>：2000+ 元/天（四星以上酒店+特色餐厅+包车+全程门票）<br>
+          旺季（暑假、国庆）价格上浮 30%-50%。
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== Footer ========== -->
+<footer class="footer">
+  <p>🏮 游遍北京 · 北京旅游攻略 | 祝你在北京有一段美好的旅程 🏮</p>
+</footer>
+
+<!-- ========== Back to Top ========== -->
+<button class="back-top" id="backTop" aria-label="回到顶部">↑</button>
+
+<!-- ========== Scripts ========== -->
+<script>
+(function() {
+  // ---------- Elements ----------
+  var navbar = document.getElementById('navbar');
+  var hamburger = document.getElementById('hamburger');
+  var navLinks = document.getElementById('navLinks');
+  var backTop = document.getElementById('backTop');
+  var allNavAnchors = navLinks.querySelectorAll('a');
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var sectionIds = ['home','sights','food','itinerary','transport','tips'];
+
+  // ---------- Mobile menu ----------
+  hamburger.addEventListener('click', function() {
+    navLinks.classList.toggle('open');
+  });
+  navLinks.addEventListener('click', function(e) {
+    if (e.target.tagName === 'A') navLinks.classList.remove('open');
+  });
+
+  // ---------- Scroll: navbar shadow + back-to-top + active link ----------
+  window.addEventListener('scroll', function() {
+    var y = window.pageYOffset;
+    if (y > 40) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+
+    if (y > 500) backTop.classList.add('visible');
+    else backTop.classList.remove('visible');
+
+    // Active nav link
+    var current = 'home';
+    sectionIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 120) current = id;
+    });
+    allNavAnchors.forEach(function(a) {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+    });
+  });
+
+  // ---------- Back to top ----------
+  backTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ---------- Tab switching ----------
+  tabBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var target = this.getAttribute('data-tab');
+      tabBtns.forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+      document.getElementById(target).classList.add('active');
+    });
+  });
+
+  // ---------- Accordion ----------
+  document.querySelectorAll('.acc-header').forEach(function(header) {
+    header.addEventListener('click', function() {
+      var item = this.parentElement;
+      var wasOpen = item.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.acc-item').forEach(function(i) { i.classList.remove('open'); i.querySelector('.acc-body').style.maxHeight = null; });
+      if (!wasOpen) {
+        item.classList.add('open');
+        item.querySelector('.acc-body').style.maxHeight = item.querySelector('.acc-body-inner').scrollHeight + 'px';
+      }
+    });
+  });
+
+  // ---------- Scroll reveal (IntersectionObserver) ----------
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+
+  // Trigger initial scroll state
+  window.dispatchEvent(new Event('scroll'));
+})();
+</script>
+</body>
+</html>
